@@ -1,0 +1,191 @@
+import React, { useState } from 'react';
+import { Calendar, BookOpen, Lightbulb, MessageSquare, Target, CheckCircle, ArrowRight, Leaf } from 'lucide-react';
+
+const App = () => {
+  const [step, setStep] = useState('intro'); // 'intro', 'form', 'success'
+  const [formData, setFormData] = useState({
+    date: new Date().toISOString().split('T')[0],
+    courseName: '',
+    newLearnings: '',
+    reflections: '',
+    actionPlan: ''
+  });
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    // 실제 Google Apps Script 환경에서는 google.script.run을 호출하여 시트에 저장하게 됩니다.
+    console.log('Submitted Data:', formData);
+    setStep('success');
+  };
+
+  // 공통 입력 필드 스타일
+  const inputClass = "w-full p-3 border border-emerald-100 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all bg-white";
+  const labelClass = "flex items-center gap-2 text-emerald-800 font-semibold mb-2";
+
+  return (
+    <div className="min-h-screen bg-emerald-50 flex items-center justify-center p-4 font-sans">
+      <div className="max-w-md w-full bg-white rounded-3xl shadow-xl shadow-emerald-900/5 overflow-hidden border border-emerald-100">
+        
+        {/* 상단 장식 바 */}
+        <div className="h-2 bg-gradient-to-r from-emerald-400 to-green-500" />
+
+        {/* 1. 첫 화면: 인트로 */}
+        {step === 'intro' && (
+          <div className="p-8 text-center space-y-6">
+            <div className="inline-flex p-4 bg-emerald-100 rounded-full text-emerald-600 mb-2">
+              <Leaf size={48} />
+            </div>
+            <h1 className="text-2xl font-bold text-emerald-900 break-keep leading-tight">
+              교육에 적극적인 참여<br/>진심으로 감사합니다.
+            </h1>
+            <p className="text-emerald-600/70 text-sm">
+              여러분의 소중한 의견은 더 나은 교육을<br/>만드는 밑거름이 됩니다.
+            </p>
+            <button 
+              onClick={() => setStep('form')}
+              className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 rounded-2xl flex items-center justify-center gap-2 transition-all transform hover:scale-[1.02] active:scale-95 shadow-lg shadow-emerald-200"
+            >
+              설문 시작하기
+              <ArrowRight size={20} />
+            </button>
+          </div>
+        )}
+
+        {/* 2. 설문 양식 화면 */}
+        {step === 'form' && (
+          <div className="p-8">
+            <div className="flex items-center gap-2 mb-6 text-emerald-600">
+              <div className="h-1 w-8 bg-emerald-600 rounded-full" />
+              <span className="text-xs font-bold uppercase tracking-wider">Course Feedback</span>
+            </div>
+            
+            <form onSubmit={handleSubmit} className="space-y-6">
+              {/* 참여일 */}
+              <div>
+                <label className={labelClass}>
+                  <Calendar size={18} /> 참여일
+                </label>
+                <input 
+                  type="date" 
+                  name="date"
+                  value={formData.date}
+                  onChange={handleChange}
+                  className={inputClass}
+                  required
+                />
+              </div>
+
+              {/* 과정명 */}
+              <div>
+                <label className={labelClass}>
+                  <BookOpen size={18} /> 과정명
+                </label>
+                <input 
+                  type="text" 
+                  name="courseName"
+                  placeholder="수강하신 교육 이름을 적어주세요"
+                  value={formData.courseName}
+                  onChange={handleChange}
+                  className={inputClass}
+                  required
+                />
+              </div>
+
+              {/* 새롭게 알게 된 점 */}
+              <div>
+                <label className={labelClass}>
+                  <Lightbulb size={18} /> 새롭게 알게 된 점
+                </label>
+                <textarea 
+                  name="newLearnings"
+                  rows="3"
+                  placeholder="오늘 어떤 지식을 얻으셨나요?"
+                  value={formData.newLearnings}
+                  onChange={handleChange}
+                  className={inputClass}
+                />
+              </div>
+
+              {/* 소감 */}
+              <div>
+                <label className={labelClass}>
+                  <MessageSquare size={18} /> 소감
+                </label>
+                <textarea 
+                  name="reflections"
+                  rows="3"
+                  placeholder="교육 중 느끼신 점을 자유롭게 적어주세요"
+                  value={formData.reflections}
+                  onChange={handleChange}
+                  className={inputClass}
+                />
+              </div>
+
+              {/* 꼭 적용하고 싶은 점 */}
+              <div>
+                <label className={labelClass}>
+                  <Target size={18} /> 꼭 적용하고 싶은 점
+                </label>
+                <textarea 
+                  name="actionPlan"
+                  rows="3"
+                  placeholder="현업이나 일상에 어떻게 적용해볼까요?"
+                  value={formData.actionPlan}
+                  onChange={handleChange}
+                  className={inputClass}
+                />
+              </div>
+
+              <button 
+                type="submit"
+                className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 rounded-2xl transition-all shadow-lg shadow-emerald-100 mt-4"
+              >
+                설문 제출하기
+              </button>
+            </form>
+          </div>
+        )}
+
+        {/* 3. 완료 화면 */}
+        {step === 'success' && (
+          <div className="p-12 text-center space-y-6 animate-in fade-in zoom-in duration-500">
+            <div className="relative inline-block">
+              <CheckCircle size={80} className="text-emerald-500 mx-auto" />
+              <div className="absolute inset-0 bg-emerald-400 rounded-full blur-2xl opacity-20 -z-10 animate-pulse" />
+            </div>
+            <div className="space-y-2">
+              <h2 className="text-2xl font-bold text-emerald-900">제출 완료!</h2>
+              <p className="text-emerald-700 text-lg font-medium">
+                다음 교육에 또 만나요~ 👋
+              </p>
+            </div>
+            <p className="text-slate-400 text-sm">
+              작성해주신 소중한 의견은 교육 품질 개선을 위해<br/>귀중하게 사용하겠습니다.
+            </p>
+            <div className="pt-4">
+              <button 
+                onClick={() => setStep('intro')}
+                className="text-emerald-600 font-semibold text-sm hover:underline"
+              >
+                처음으로 돌아가기
+              </button>
+            </div>
+          </div>
+        )}
+
+      </div>
+      
+      {/* 바닥글 */}
+      <footer className="fixed bottom-4 text-emerald-900/30 text-[10px] font-medium tracking-tighter uppercase">
+        Instruction Feedback System © 2024
+      </footer>
+    </div>
+  );
+};
+
+export default App;
